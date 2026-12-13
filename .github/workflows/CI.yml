@@ -1,104 +1,91 @@
-name: CI  for auth-service
+name: CI for auth-service
 
 on:
   push:
-    branches: [main, develop, feature/*]
+    branches: [main, develop, "feature/*"]
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
 
-jobs:
+permissions:
+  contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
   build-and-lint:
-    runs-on: ubuntu-latest
     strategy:
       matrix:
-        node-version: [20, 22]
+        node-version: ["20", "22"]
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/node-ci.yml@main
+    with:
+      node-version: ${{ matrix.node-version }}
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
+  security:
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/security-scan.yml@main
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Lint code
-        run: npm run lint
-
- 
   staging:
     needs: build-and-lint
     runs-on: ubuntu-latest
     if: github.ref_name == 'main'
-  
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
-      - name: Create envfile
-        run: | 
-          echo "MONGO_URI=${{ secrets.MONGO_URI }}" >> .env 
-          echo "JWT_SECRET=${{ secrets.JWT_SECRET }}" >> .env 
-          echo "GOOGLE_CLIENT_ID=${{ secrets.GOOGLE_CLIENT_ID }}" >> .env 
-          echo "GOOGLE_CLIENT_SECRET=${{ secrets.GOOGLE_CLIENT_SECRET }}" >> .env 
 
-          
+      - name: Create envfile
+        env:
+          MONGO_URI: ${{ secrets.MONGO_URI }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          {
+            echo "MONGO_URI=$MONGO_URI"
+            echo "JWT_SECRET=$JWT_SECRET"
+            echo "GOOGLE_CLIENT_ID=$GOOGLE_CLIENT_ID"
+            echo "GOOGLE_CLIENT_SECRET=$GOOGLE_CLIENT_SECRET"
+          } >> .env
+
       - name: Run docker compose
         run: docker compose up -d --build
- 
+
       - name: Wait for app
         run: |
-          for i in {1..6}; do
+          for _ in 1 2 3 4 5 6; do
             if curl -s http://localhost:5000/health; then
               echo "App is ready"
               break
             fi
             sleep 5
           done
-  
+
       - name: Health check
         run: curl -f http://localhost:5000/health
         continue-on-error: true
+
       - name: Readiness check
         run: curl -f http://localhost:5000/ready
         continue-on-error: true
+
       - name: Show logs (if failed)
         if: failure()
         run: docker compose logs
-    
+
   build-and-push:
     needs: [build-and-lint, staging]
-    runs-on: ubuntu-latest
-    environment: production 
     if: github.ref_name == 'main'
-  
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-  
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
-  
-      - name: Login to Amazon ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-  
-      - name: Build & Push Docker image
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: true
-          tags: |
-            484907510239.dkr.ecr.us-east-1.amazonaws.com/auth-service:latest
-            484907510239.dkr.ecr.us-east-1.amazonaws.com/auth-service:${{ github.sha }}
-            484907510239.dkr.ecr.us-east-1.amazonaws.com/auth-service:v1.${{ github.run_number }}
-  
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/docker-build.yml@main
+    with:
+      image-name: auth-service
+      registry: ecr
+      push: true
+      environment: production
+    secrets:
+      AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}

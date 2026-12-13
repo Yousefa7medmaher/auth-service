@@ -27,9 +27,15 @@ on:
         required: true
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   deploy:
-    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/reusbale-CD.yaml@main
+    permissions:
+      contents: read
+      id-token: write
+    uses: Yousefa7medmaher/reusable-workflows/.github/workflows/deploy-eks.yml@main
 
     with:
       image_tag: ${{ inputs.image_tag }}
