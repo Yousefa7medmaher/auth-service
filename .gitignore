@@ -1,2 +1,5 @@
 node_modules/
 .env
+
+# Real Kubernetes secrets stay out of Git
+k8s/auth-secrets.yaml
