@@ -1,4 +1,13 @@
-# Auth Service (Express.js + MongoDB + Google OAuth)
+<p align="center"><img src="./.github/assets/header.svg" width="100%" alt="auth-service. Sign-up, login, Google sign-in and token checks for every other service in the shop."/></p>
+
+<p align="center">
+  <a href="https://github.com/Yousefa7medmaher/microservices-devops-lab"><img src="./.github/assets/nav-lab.svg" height="31" alt="DevOps lab"/></a>
+  <a href="https://github.com/Yousefa7medmaher/auth-service"><img src="./.github/assets/nav-auth.svg" height="31" alt="auth-service (you are here)"/></a>
+  <a href="https://github.com/Yousefa7medmaher/product-service"><img src="./.github/assets/nav-product.svg" height="31" alt="product-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/cart-service"><img src="./.github/assets/nav-cart.svg" height="31" alt="cart-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/order-service"><img src="./.github/assets/nav-order.svg" height="31" alt="order-service"/></a>
+  <a href="https://github.com/Yousefa7medmaher/reusable-workflows"><img src="./.github/assets/nav-workflows.svg" height="31" alt="Workflows"/></a>
+</p>
 
 This is a secure authentication microservice built using **Express.js**, **MongoDB**, **Mongoose**, and **Passport.js** with **Google OAuth 2.0** support. It supports:
 - User registration & login with email/password
@@ -8,20 +17,20 @@ This is a secure authentication microservice built using **Express.js**, **Mongo
 
 ---
 
-## Features
+## <img src="./.github/assets/icon-features.svg" width="30" align="top" alt=""/> Features
 
 - Register with email & strong password
 - Login with email/password
 - Login with Google using Passport.js
 - Role-based access (e.g. admin only routes)
 - JWT token issued on successful login
-- Secured endpoints (e.g. `/protected`, `/admin`)
+- Secured endpoints (e.g. `/api/protected`, `/api/admin`)
 - Docker support
 - CI pipeline via GitHub Actions
 
 ---
 
-## Project Structure
+## <img src="./.github/assets/icon-structure.svg" width="30" align="top" alt=""/> Project Structure
 
 ```
 .
@@ -42,7 +51,7 @@ This is a secure authentication microservice built using **Express.js**, **Mongo
 │   └── server.js            # Express app entry point
 ├── utils/
 │   └── response.js          # Helper for sending responses
-├── DockerFile               # Docker build instructions
+├── Dockerfile               # Docker build instructions
 ├── package.json             # Project dependencies & scripts
 ├── .gitignore               # Ignores .env and other files
 └── .env                     # Environment variables (not committed)
@@ -50,7 +59,7 @@ This is a secure authentication microservice built using **Express.js**, **Mongo
 
 ---
 
-## Environment Variables
+## <img src="./.github/assets/icon-config.svg" width="30" align="top" alt=""/> Environment Variables
 
 Create a `.env` file in the root with:
 
@@ -60,34 +69,34 @@ MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
 GOOGLE_CLIENT_ID=your_google_client_id
 GOOGLE_CLIENT_SECRET=your_google_client_secret
-GOOGLE_CALLBACK_URL=http://localhost:5000/auth/google/callback
+GOOGLE_CALLBACK_URL=http://localhost:5000/api/auth/google/callback
 NODE_ENV=development
 ```
 
 ---
 
-## API Endpoints
+## <img src="./.github/assets/icon-api.svg" width="30" align="top" alt=""/> API Endpoints
 
 ### Auth & User
 
-- `POST /register` — Register a new user (name, email, password, phone)
-- `POST /login` — Login with email & password (returns JWT)
-- `GET /auth/google` — Start Google OAuth login
-- `GET /auth/google/callback` — Google OAuth callback
+- `POST /api/register` — Register a new user (name, email, password, phone)
+- `POST /api/login` — Login with email & password (returns JWT)
+- `GET /api/auth/google` — Start Google OAuth login
+- `GET /api/auth/google/callback` — Google OAuth callback
 
 ### Profile
 
-- `GET /profile` — Get current user's profile (JWT required)
-- `PUT /profile` — Update name/phone (JWT required)
+- `GET /api/profile` — Get current user's profile (JWT required)
+- `PUT /api/profile` — Update name/phone (JWT required)
 
 ### Protected & Role-based
 
-- `GET /protected` — Any authenticated user (JWT required)
-- `GET /admin` — Only admin users (JWT required)
+- `GET /api/protected` — Any authenticated user (JWT required)
+- `GET /api/admin` — Only admin users (JWT required)
 
 ---
 
-## Security
+## <img src="./.github/assets/icon-security.svg" width="30" align="top" alt=""/> Security
 
 - Passwords are hashed with bcryptjs
 - JWT tokens for stateless authentication
@@ -96,7 +105,7 @@ NODE_ENV=development
 
 ---
 
-## Docker
+## <img src="./.github/assets/icon-docker.svg" width="30" align="top" alt=""/> Docker
 
 Build and run with Docker:
 
@@ -107,20 +116,20 @@ docker run -p 5000:5000 --env-file .env auth-service
 
 ---
 
-## Scripts
+## <img src="./.github/assets/icon-usage.svg" width="30" align="top" alt=""/> Scripts
 
 - `npm run dev` — Start server with nodemon (development)
 
 ---
 
-## Dependencies
+## <img src="./.github/assets/icon-tech.svg" width="30" align="top" alt=""/> Dependencies
 
 - express, mongoose, dotenv, bcryptjs, jsonwebtoken, cors
 - passport, passport-google-oauth20
 
 ---
 
-## Notes
+## <img src="./.github/assets/icon-docs.svg" width="30" align="top" alt=""/> Notes
 
 - Make sure to set up your Google OAuth credentials in the Google Cloud Console.
 - The `.env` file is ignored by git for security.
