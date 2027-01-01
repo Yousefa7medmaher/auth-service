@@ -1,4 +1,12 @@
-node_modules
 .git
+.github
 .env
-docker-compose.yaml
+.env.*
+node_modules
+coverage
+k8s
+test
+*.md
+*.MD
+docker-compose*.y*ml
+Dockerfile
