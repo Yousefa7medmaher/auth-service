@@ -10,7 +10,8 @@ const getProfile = async (req, res) => {
     }
     sendResponse(res, 200, user);
   } catch (error) {
-    sendResponse(res, 500, { message: 'Server error', error: error.message });
+    console.error(error);
+    sendResponse(res, 500, { message: 'Server error' });
   }
 };
 
@@ -18,21 +19,23 @@ const getProfile = async (req, res) => {
 const updateProfile = async (req, res) => {
   try {
     const updates = {};
-    if (req.body.name) updates.name = req.body.name;
-    if (req.body.phone) updates.phone = req.body.phone;
+    const { name, phone } = req.body || {};
+    if (typeof name === 'string' && name.trim().length >= 2) updates.name = name;
+    if (typeof phone === 'string') updates.phone = phone;
     // Optionally allow email update, but usually not recommended
     // if (req.body.email) updates.email = req.body.email;
     const user = await User.findByIdAndUpdate(
       req.user.id,
       { $set: updates },
-      { new: true, runValidators: true, select: '-password' }
+      { returnDocument: 'after', runValidators: true, select: '-password' }
     );
     if (!user) {
       return sendResponse(res, 404, { message: 'User not found' });
     }
     sendResponse(res, 200, user);
   } catch (error) {
-    sendResponse(res, 500, { message: 'Server error', error: error.message });
+    console.error(error);
+    sendResponse(res, 500, { message: 'Server error' });
   }
 };
 
